@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Практика 5 — телеметрия</title>
+<style>body{font:16px sans-serif;max-width:900px;margin:32px auto}td,th{padding:10px;border:1px solid #bbb}table{border-collapse:collapse;margin-top:20px}input{width:240px}</style>
+<h1>Телеметрия БПЛА — вариант 2</h1>
+<label>Адрес WebSocket: <input id="url" value="ws://127.0.0.1:8765"></label>
+<button id="connect">Подключиться</button> <span id="status">Нет подключения</span>
+<table><thead><tr><th>System ID</th><th>Широта</th><th>Долгота</th><th>Высота, м</th><th>Последние данные</th></tr></thead><tbody id="fleet"></tbody></table>
+<p>Панель показывает последние полученные данные. Если аппарат перестал передавать пакеты, время в его строке больше не обновляется.</p>
+<pre id="json"></pre>
+<script>
+let socket; const rows = new Map();
+document.getElementById('connect').onclick = () => {
+ if(socket) { socket.onclose=null; socket.close(); }
+ const current = new WebSocket(document.getElementById('url').value); socket=current;
+ const status=document.getElementById('status'); status.textContent='Подключение…';
+ current.onopen=()=>status.textContent='Подключено';
+ current.onclose=()=>status.textContent='Соединение закрыто';
+ current.onerror=()=>status.textContent='Ошибка подключения';
+ current.onmessage=event=>{
+  const data=JSON.parse(event.data); let row=rows.get(data.sysid);
+  if(!row){row=document.createElement('tr');for(let i=0;i<5;i++)row.append(document.createElement('td'));document.getElementById('fleet').append(row);rows.set(data.sysid,row);}
+  [data.sysid,data.lat.toFixed(7),data.lon.toFixed(7),data.alt.toFixed(2),new Date().toLocaleTimeString()].forEach((value,i)=>row.cells[i].textContent=value);
+  document.getElementById('json').textContent=event.data;
+ };
+};
+</script></html>

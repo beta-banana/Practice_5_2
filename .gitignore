@@ -1,0 +1,7 @@
+build/
+build-*/
+.qt-websockets/
+.qtcreator/
+*.user
+*.app/
+.DS_Store
